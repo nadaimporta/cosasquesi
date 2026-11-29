@@ -69,9 +69,9 @@ src/
 3. En cada request, Next.js llama a Notion via su SDK oficial y mapea los
    datos al tipo `Product`. Solo se devuelven los que tienen `Publicado = true`.
 
-4. Los enlaces a Amazon llevan el tag de afiliado (`cosasquesi-21`) añadido
+4. Los enlaces a Amazon llevan el tag de afiliado (`jesusterres-21`) añadido
    automáticamente por `affiliate.ts`:
-   `https://www.amazon.es/dp/{ASIN}?tag=cosasquesi-21&linkCode=as2`
+   `https://www.amazon.es/dp/{ASIN}?tag=jesusterres-21&linkCode=as2`
    Si el producto no tiene ASIN, se usa el campo URL como enlace directo.
 
 5. Las colecciones editoriales (Escritorio minimalista, Home Office Goals,
@@ -98,7 +98,7 @@ Archivo: `.env.local` (no se sube a git)
 ```
 NOTION_API_KEY=secret_...          # API key de la integración de Notion
 NOTION_PRODUCTS_DATABASE_ID=...    # ID de la base de datos de productos
-NEXT_PUBLIC_AMAZON_AFFILIATE_TAG=cosasquesi-21 # tag de afiliado Amazon
+NEXT_PUBLIC_AMAZON_AFFILIATE_TAG=jesusterres-21 # tag de afiliado Amazon
 ```
 
 En Vercel estas variables están configuradas en el panel del proyecto.
