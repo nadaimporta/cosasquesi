@@ -36,6 +36,11 @@ export function ProductCard({ product }: ProductCardProps) {
             <StaffPickBadge />
           </div>
         )}
+        {product.draft && (
+          <span className="absolute top-3 right-3 rounded-full bg-ink px-2.5 py-1 text-[10px] uppercase tracking-widest text-white">
+            Borrador
+          </span>
+        )}
       </Link>
 
       {/* Meta */}

@@ -7,6 +7,12 @@ export const notion = new Client({ auth: process.env.NOTION_API_KEY });
 
 const DATABASE_ID = process.env.NOTION_PRODUCTS_DATABASE_ID!;
 
+// Modo borrador: enseña también los productos sin marcar como Publicado.
+// Solo funciona en local (npm run dev) y con SHOW_DRAFTS=true en .env.local.
+// En producción nunca se activa, aunque la variable estuviera puesta.
+const SHOW_DRAFTS =
+  process.env.SHOW_DRAFTS === "true" && process.env.NODE_ENV !== "production";
+
 function getText(page: PageObjectResponse, field: string): string {
   const prop = page.properties[field];
   if (!prop) return "";
@@ -47,7 +53,8 @@ function getDate(page: PageObjectResponse, field: string): string {
 }
 
 async function mapPageToProduct(page: PageObjectResponse): Promise<Product | null> {
-  if (!getCheckbox(page, "Publicado")) return null;
+  const published = getCheckbox(page, "Publicado");
+  if (!published && !SHOW_DRAFTS) return null;
 
   const slug = getText(page, "Slug") || page.id;
   const asin = getText(page, "ASIN");
@@ -75,6 +82,7 @@ async function mapPageToProduct(page: PageObjectResponse): Promise<Product | nul
     images: imageUrl ? [{ src: imageUrl, alt: name }] : [],
     staffPick: getCheckbox(page, "Me flipa"),
     publishedAt: getDate(page, "Fecha publicación"),
+    draft: published ? undefined : true,
   };
 }
 
@@ -87,7 +95,9 @@ export async function fetchAllProducts(): Promise<Product[]> {
   try {
     const response = await notion.databases.query({
       database_id: DATABASE_ID,
-      filter: { property: "Publicado", checkbox: { equals: true } },
+      ...(SHOW_DRAFTS
+        ? {}
+        : { filter: { property: "Publicado", checkbox: { equals: true } } }),
       sorts: [{ property: "Fecha publicación", direction: "descending" }],
     });
 

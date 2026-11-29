@@ -34,6 +34,8 @@ export interface Product {
   staffPick: boolean;
   publishedAt: string;
   updatedAt?: string;
+  /** Solo true en modo borrador local: producto sin marcar como Publicado. */
+  draft?: boolean;
 }
 
 export interface Collection {
