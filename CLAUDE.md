@@ -120,49 +120,85 @@ En Vercel estas variables están configuradas en el panel del proyecto.
 - En desarrollo (`npm run dev` en localhost:3000 o :3001), los datos se
   obtienen frescos de Notion en cada recarga.
 
-## Flujo de trabajo habitual
+## Cómo trabajamos
 
-**Para añadir un producto nuevo:**
-1. En Notion, crear una fila en "Productos — Cosas que sí" con: Nombre,
-   Marca, ASIN, Categoría, Precio, Descripción, Slug, Imagen URL.
-2. Marcar Publicado = true cuando esté listo.
-3. Si se quiere ver en local antes de publicar: `npm run dev` → localhost:3001.
-4. Para publicar en producción: push a `main` (o redeploy en Vercel).
-   Vercel tarda ~1-2 minutos en desplegar.
+**Reparto:** Notion guarda los productos y todo el contenido (se sincroniza
+solo y se puede usar desde el móvil). GitHub guarda el código y estos
+documentos (pull al empezar, push al acabar). Vercel despliega solo desde `main`.
 
-**Para cambios de código (diseño, componentes, etc.):**
-1. Editar los archivos en `src/`.
-2. Verificar en local con `npm run dev`.
-3. `git add` + `git commit` + `git push` → Vercel despliega automáticamente.
+### Añadir un producto, de la idea a la web
+1. **Elegir.** Jesús marca "Elegido" en la tabla
+   [Candidatos Cosas que sí](https://app.notion.com/p/f5b9d8add2554430987cd7c6bea8d6a5).
+   Desde el móvil puede dejar una fila nueva sin Grupo (el buzón): Claude la
+   recoge al empezar la sesión.
+2. **Enlace.** Amazon: solo el ASIN (la web monta el enlace con el tag
+   `jesusterres-21`). Otra tienda: enlace de seguimiento en el campo URL.
+3. **Ficha en borrador** (Claude), en "Productos — Cosas que sí", con Publicado
+   sin marcar: nombre, marca, categoría, tags, precio, slug y descripción.
+4. **Imagen** (Claude), desde la página del producto. Comprobar que sea una
+   buena foto, no la de un ejemplar usado.
+5. **Subtitular:** lo escribe Jesús en Notion. Si está vacío, no se muestra.
+6. **Precio y stock** en Amazon. Si aparece "No disponible", no publicar.
+7. **Verlo con el diseño real:** `SHOW_DRAFTS=true` en `.env.local` y
+   `npm run dev` enseñan los borradores con la etiqueta "Borrador" (solo en
+   local, nunca en producción). Si una imagen se ve grande, se ajusta su
+   encuadre por slug en `ProductCard.tsx` y `productos/[slug]/page.tsx`: es un
+   cambio de código, con commit y push.
+8. **Publicar:** Jesús pone Fecha publicación (define el orden) y marca
+   Publicado. La web lo recoge en ~1 minuto, sin deploy. Después, Claude
+   comprueba en cosasquesi.com que la ficha responde y enlaza bien.
 
-**Herramientas que se usan:**
-- Notion: gestión de contenido (productos)
-- GitHub: control de versiones del código
-- Vercel: hosting y despliegue continuo
-- Claude (FleetView): asistente para añadir productos y hacer cambios
+### Cómo se escriben los textos
+- **Descripción** (la escribe Claude): neutra, dos o tres frases, qué es y para
+  qué sirve. Los hechos salen de la web oficial del fabricante o de la
+  editorial (si no se puede abrir, de la ficha del vendedor, indicándolo). Los
+  textos de Jesús sirven para saber qué destacar, no como fuente; si la fuente
+  los contradice, manda la fuente y se le avisa. Parafrasear, nunca copiar la
+  sinopsis; no inventar datos; sin "yo" ni opiniones. Modelo (AeroPress Go):
+  «Presión manual, café sin amargor en 2 minutos y todo el kit (émbolo, filtros
+  y cuchara) encaja dentro de su propia taza. Mochila, oficina o camping: buen
+  café sin prisas ni enchufes.»
+- **Subtitular** (campo `Subtitular`, lo escribe siempre Jesús): la frase
+  personal. Claude no la rellena ni la propone. Se muestra en la ficha en serif
+  cursiva, encima de la descripción. Ejemplo: «El momento del café es el mejor
+  momento del día y no se hable más, yo hace tiempo que no salgo de casa sin mi
+  Go.» Rasgos vistos hasta ahora: empieza en un detalle concreto, mezcla frase
+  larga y corta, cierra hablado y sin moraleja, firma el objeto como propio
+  ("mi Go"). Se evita el vocabulario de autoayuda y los llamados a comprar.
 
-## Trabajo entre dos equipos (Lobo y Playa)
+### Entre los dos Macs (Lobo y Playa)
+- Se trabaja desde los dos, también el código. Los hilos de Claude no se
+  comparten.
+- **Claude, al empezar cada sesión:** `git pull --rebase` (avisar si hay
+  cambios sin subir o conflictos) y mirar el buzón.
+- **Claude, al terminar o cuando Jesús vaya a cambiar de Mac:** `git status` y,
+  si hay cambios, proponer commit y push. Commits pequeños, directos a `main`.
+  Si hay conflicto al hacer pull, parar y avisar; no resolverlo a ciegas.
+- `.env.local` y `SHOW_DRAFTS=true` no viajan por GitHub: se ponen a mano en
+  cada Mac.
 
-Se trabaja desde los dos Macs, también en código. Los hilos de Claude no se
-comparten; GitHub (código) y Notion (contenido) sí.
+### Cambios de código
+Editar en `src/`, verificar con `npm run dev`, y `git add` + `git commit` +
+`git push` (Vercel despliega solo en 1-2 minutos).
 
-**Claude, al empezar cada sesión:**
-1. `git pull --rebase`. Avisar si hay cambios sin subir o conflictos.
-2. Mirar el buzón: las filas sin Grupo en la tabla
-   [Candidatos Cosas que sí](https://app.notion.com/p/f5b9d8add2554430987cd7c6bea8d6a5)
-   son las que Jesús añade desde el móvil. Proponer convertirlas en fichas.
-
-**Claude, al terminar o cuando Jesús vaya a cambiar de Mac:**
-1. Comprobar `git status`. Si hay cambios, proponer commit y push. Nunca dejar
-   trabajo solo en un Mac.
-2. Commits pequeños y frecuentes, directos a `main`.
-
-**Reglas:**
-- El contenido (productos, imágenes, precios, subtitulares, publicar) se hace
-  en Notion y no necesita git.
-- Las claves (`.env.local`) y `SHOW_DRAFTS=true` no viajan por GitHub: se
-  ponen a mano en cada Mac.
-- Si hay conflicto al hacer pull, parar y avisar. No resolverlo a ciegas.
+### Plan en curso: más productos y afiliación (a 29 de noviembre de 2026)
+- **Hecho:** 4 fichas publicadas (Braun BC02, Para los míos, Mona, Mungyo);
+  tabla de 47 candidatos sacados de las guías de Claves; Amazon Afiliados con
+  la información fiscal enviada; ShopMy aceptado (cuenta a nombre de Jesús);
+  Awin revisado (solo Sézane, Dyson, Fnac y Casa del Libro tienen programa en
+  España).
+- **Pendiente:**
+  - Tradedoubler: cuenta creada pero sin email de activación; soporte sin
+    respuesta.
+  - Braun BC02: "No disponible" en Amazon; decidir si se deja o se quita.
+  - Subtitulares de las 4 fichas publicadas.
+  - Borradores de los candidatos: 36 con enlace (faltan imágenes) y 6 de la
+    guía de 2025 sin enlace.
+  - Probar en ShopMy los 4 publicados sin afiliación (Frédéric Malle, Setago,
+    Zubi, Raventós) y apuntar si hay comisión.
+- **Decisiones abiertas de Jesús:** cómo contar la afiliación (la guía de 2023
+  decía que no eran enlaces de afiliado); dejar el Showroom fuera (descuentos
+  para suscriptores); ShopMy a nombre personal o de la SC (consultar al gestor).
 
 ## Notas
 
