@@ -143,11 +143,26 @@ En Vercel estas variables están configuradas en el panel del proyecto.
 
 ## Trabajo entre dos equipos (Lobo y Playa)
 
-Los hilos de Claude no se comparten entre Macs; GitHub sí.
+Se trabaja desde los dos Macs, también en código. Los hilos de Claude no se
+comparten; GitHub (código) y Notion (contenido) sí.
 
-- Pull al empezar.
-- Commit y push para acabar.
-- Las claves (`.env.local`) no viajan por GitHub: se copian a mano a cada Mac.
+**Claude, al empezar cada sesión:**
+1. `git pull --rebase`. Avisar si hay cambios sin subir o conflictos.
+2. Mirar el buzón: las filas sin Grupo en la tabla
+   [Candidatos Cosas que sí](https://app.notion.com/p/f5b9d8add2554430987cd7c6bea8d6a5)
+   son las que Jesús añade desde el móvil. Proponer convertirlas en fichas.
+
+**Claude, al terminar o cuando Jesús vaya a cambiar de Mac:**
+1. Comprobar `git status`. Si hay cambios, proponer commit y push. Nunca dejar
+   trabajo solo en un Mac.
+2. Commits pequeños y frecuentes, directos a `main`.
+
+**Reglas:**
+- El contenido (productos, imágenes, precios, subtitulares, publicar) se hace
+  en Notion y no necesita git.
+- Las claves (`.env.local`) y `SHOW_DRAFTS=true` no viajan por GitHub: se
+  ponen a mano en cada Mac.
+- Si hay conflicto al hacer pull, parar y avisar. No resolverlo a ciegas.
 
 ## Notas
 
